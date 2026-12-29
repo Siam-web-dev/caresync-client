@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================
+   CareSync Design System — Extracted from UI Reference
+   ========================================================= */
+
+:root {
+  /* Brand Palette */
+  --cs-primary: #0b4f4a;
+  --cs-primary-dark: #073834;
+  --cs-primary-light: #0f766e;
+  --cs-accent: #14b8a6;
+  --cs-amber: #d99b26;
+  --cs-amber-soft: #fef3c7;
+
+  /* Surfaces & Neutrals */
+  --cs-bg: #f5f9f8;
+  --cs-surface: #ffffff;
+  --cs-surface-muted: #edf6f4;
+  --cs-mint-tint: #e3f3f0;
+  --cs-border: #dceae7;
+  --cs-heading: #0f2927;
+  --cs-body: #4a6360;
+  --cs-muted: #6b827f;
+
+  /* Semantic Status */
+  --cs-success: #16a34a;
+  --cs-success-soft: #dcfce7;
+  --cs-warning: #d97706;
+  --cs-warning-soft: #fef3c7;
+  --cs-danger: #dc2626;
+  --cs-danger-soft: #fee2e2;
+  --cs-info: #2563eb;
+  --cs-info-soft: #dbeafe;
+
+  /* Shadows */
+  --cs-shadow-sm: 0 2px 8px rgba(11, 79, 74, 0.05);
+  --cs-shadow-md: 0 10px 30px rgba(11, 79, 74, 0.08);
+  --cs-shadow-lg: 0 18px 44px rgba(11, 79, 74, 0.12);
+
+  /* Radii */
+  --cs-radius-card: 1rem;
+  --cs-radius-pill: 9999px;
+}
+
+.dark {
+  --cs-primary: #14b8a6;
+  --cs-primary-dark: #0d9488;
+  --cs-primary-light: #2dd4bf;
+  --cs-accent: #5eead4;
+  --cs-amber: #f59e0b;
+  --cs-amber-soft: rgba(245, 158, 11, 0.16);
+
+  --cs-bg: #081514;
+  --cs-surface: #0f2220;
+  --cs-surface-muted: #142c29;
+  --cs-mint-tint: #173431;
+  --cs-border: #1e423e;
+  --cs-heading: #ecf8f6;
+  --cs-body: #b0cac6;
+  --cs-muted: #7f9e9a;
+
+  --cs-success-soft: rgba(22, 163, 74, 0.18);
+  --cs-warning-soft: rgba(217, 119, 6, 0.18);
+  --cs-danger-soft: rgba(220, 38, 38, 0.18);
+  --cs-info-soft: rgba(37, 99, 235, 0.18);
+
+  --cs-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --cs-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --cs-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-cs-primary: var(--cs-primary);
+  --color-cs-primary-dark: var(--cs-primary-dark);
+  --color-cs-primary-light: var(--cs-primary-light);
+  --color-cs-accent: var(--cs-accent);
+  --color-cs-amber: var(--cs-amber);
+  --color-cs-amber-soft: var(--cs-amber-soft);
+
+  --color-cs-bg: var(--cs-bg);
+  --color-cs-surface: var(--cs-surface);
+  --color-cs-surface-muted: var(--cs-surface-muted);
+  --color-cs-mint-tint: var(--cs-mint-tint);
+  --color-cs-border: var(--cs-border);
+  --color-cs-heading: var(--cs-heading);
+  --color-cs-body: var(--cs-body);
+  --color-cs-muted: var(--cs-muted);
+
+  --color-cs-success: var(--cs-success);
+  --color-cs-success-soft: var(--cs-success-soft);
+  --color-cs-warning: var(--cs-warning);
+  --color-cs-warning-soft: var(--cs-warning-soft);
+  --color-cs-danger: var(--cs-danger);
+  --color-cs-danger-soft: var(--cs-danger-soft);
+  --color-cs-info: var(--cs-info);
+  --color-cs-info-soft: var(--cs-info-soft);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cs-bg);
+  color: var(--cs-body);
+  font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--cs-heading);
+}
+
+/* Reusable CareSync Utility Surfaces */
+.cs-card {
+  background-color: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  box-shadow: var(--cs-shadow-sm);
+}
+
+.cs-card-elevated {
+  background-color: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  box-shadow: var(--cs-shadow-md);
+}
+
+.cs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-color: #0b4f4a;
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.cs-btn-primary:hover {
+  background-color: #073834;
+  box-shadow: 0 8px 20px rgba(11, 79, 74, 0.22);
+}
+
+.cs-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cs-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--cs-primary);
+  background-color: transparent;
+  color: var(--cs-primary);
+  font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.cs-btn-outline:hover {
+  background-color: var(--cs-mint-tint);
+}
+
+.cs-hero-wave {
+  background:
+    radial-gradient(circle at 82% 28%, rgba(20, 184, 166, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 85%, rgba(11, 79, 74, 0.08), transparent 42%),
+    var(--cs-surface);
+}
