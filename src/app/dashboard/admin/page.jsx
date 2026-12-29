@@ -63,7 +63,10 @@ function AdminDashboardContent() {
   }, []);
 
   useEffect(() => {
-    loadAll();
+    const t = setTimeout(() => {
+      void loadAll();
+    }, 0);
+    return () => clearTimeout(t);
   }, [loadAll]);
 
   const handleVerifyDoctor = async (id, verificationStatus) => {

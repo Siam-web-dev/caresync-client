@@ -110,7 +110,7 @@ function BookingContent({ doctorId }) {
         const checkoutUrl = payRes?.data?.checkoutUrl;
         if (checkoutUrl) {
           toast.success("Redirecting to secure Stripe Checkout...");
-          window.location.href = checkoutUrl;
+          window.location.assign(checkoutUrl);
           return;
         }
       } catch (payErr) {

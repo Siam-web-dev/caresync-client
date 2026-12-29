@@ -12,9 +12,16 @@ function normalizeApiBaseUrl(rawUrl) {
 
 export const API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
-export const APP_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-).replace(/\/+$/, "");
+function parseUrlList(raw) {
+  return String(raw || "")
+    .split(",")
+    .map((u) => u.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
+
+const APP_URLS = parseUrlList(process.env.NEXT_PUBLIC_APP_URL);
+export const APP_URL = APP_URLS[0] || "http://localhost:3000";
+export const TRUSTED_APP_URLS = APP_URLS.length ? APP_URLS : [APP_URL];
 
 export const STRIPE_PUBLISHABLE_KEY =
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";

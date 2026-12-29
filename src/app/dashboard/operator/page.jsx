@@ -40,13 +40,13 @@ function OperatorDashboardContent() {
   const [slots, setSlots] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [analytics, setAnalytics] = useState(null);
-  const [slotForm, setSlotForm] = useState({
+  const [slotForm, setSlotForm] = useState(() => ({
     date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
     startTime: "10:00",
     endTime: "10:30",
     consultationFee: 1200,
     consultationMode: "Online",
-  });
+  }));
   const [rxModalApt, setRxModalApt] = useState(null);
   const [rxForm, setRxForm] = useState({
     diagnosis: "",
@@ -75,7 +75,10 @@ function OperatorDashboardContent() {
   }, []);
 
   useEffect(() => {
-    loadAll();
+    const t = setTimeout(() => {
+      void loadAll();
+    }, 0);
+    return () => clearTimeout(t);
   }, [loadAll]);
 
   const handleCreateSlot = async (e) => {

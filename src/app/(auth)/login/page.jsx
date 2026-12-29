@@ -2,14 +2,13 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { signIn, clearAuthTokenCache } from "@/lib/auth-client";
-import { ROLE_DASHBOARD_MAP } from "@/lib/constants";
 import { Logo } from "@/components/shared/Logo";
 
 const loginSchema = z.object({
@@ -19,7 +18,6 @@ const loginSchema = z.object({
 });
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,9 +47,8 @@ function LoginForm() {
       }
 
       toast.success("Welcome back to CareSync!");
-      // Keep the public homepage as the main landing experience unless ?next= is specified
-      router.push(nextPath || "/");
-      router.refresh();
+      // Full navigation ensures fresh Better Auth cookies & navbar state load immediately on homepage
+      window.location.assign(nextPath || "/");
     } catch (err) {
       toast.error(err?.message || "Unable to sign in. Please try again.");
     }

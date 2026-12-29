@@ -13,13 +13,14 @@ function PaymentSuccessContent() {
   const sessionId = searchParams.get("session_id") || "";
   const tranId = searchParams.get("tran_id") || "";
   const lookupKey = sessionId || tranId;
-  const [state, setState] = useState({ loading: true, payment: null, error: "" });
+  const [state, setState] = useState({
+    loading: Boolean(lookupKey),
+    payment: null,
+    error: lookupKey ? "" : "Missing Stripe session reference.",
+  });
 
   useEffect(() => {
-    if (!lookupKey) {
-      setState({ loading: false, payment: null, error: "Missing Stripe session reference." });
-      return;
-    }
+    if (!lookupKey) return;
 
     // NEVER trust URL success params — always check verified MongoDB payment status
     let active = true;

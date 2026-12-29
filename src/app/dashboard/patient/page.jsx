@@ -58,7 +58,10 @@ function PatientDashboardContent() {
   }, []);
 
   useEffect(() => {
-    loadAll();
+    const t = setTimeout(() => {
+      void loadAll();
+    }, 0);
+    return () => clearTimeout(t);
   }, [loadAll]);
 
   const handleCancel = async (id) => {
@@ -79,7 +82,7 @@ function PatientDashboardContent() {
         { auth: true }
       );
       if (res?.data?.checkoutUrl) {
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       }
     } catch (err) {
       toast.error(err.message || "Stripe checkout is awaiting API credentials.");

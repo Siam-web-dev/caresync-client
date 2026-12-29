@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,6 +11,8 @@ import {
   Mail,
   Lock,
   Image as ImageIcon,
+  Upload,
+  X,
   Stethoscope,
   ArrowRight,
   Loader2,
@@ -19,7 +20,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { signUp, clearAuthTokenCache } from "@/lib/auth-client";
-import { ROLE_DASHBOARD_MAP } from "@/lib/constants";
+import { getInitials } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 
 const registerSchema = z
@@ -48,13 +49,16 @@ const registerSchema = z
   });
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("user");
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const {
     register,
     handleSubmit,
-    watch,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -69,7 +73,54 @@ export default function RegisterPage() {
     },
   });
 
-  const selectedRole = watch("role");
+  const handleImgBbUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file (PNG, JPG, WebP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be under 5MB.");
+      return;
+    }
+
+    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+    if (!apiKey) {
+      toast.error("ImgBB API key is not configured yet.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`,
+        { method: "POST", body: formData }
+      );
+      const json = await res.json();
+      if (!res.ok || !json?.success || !json?.data?.url) {
+        throw new Error(json?.error?.message || "ImgBB upload failed.");
+      }
+
+      const uploadedUrl = json.data.url;
+      setValue("image", uploadedUrl, { shouldValidate: true });
+      setPreviewUrl(uploadedUrl);
+      toast.success("Profile photo uploaded!");
+    } catch (err) {
+      toast.error(err?.message || "Could not upload image. You can also paste an image URL.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const clearAvatar = () => {
+    setValue("image", "", { shouldValidate: true });
+    setPreviewUrl("");
+  };
 
   const onSubmit = async (values) => {
     try {
@@ -89,17 +140,17 @@ export default function RegisterPage() {
 
       toast.success(
         values.role === "operator"
-          ? "Account created! Complete your doctor profile for admin verification."
-          : "Welcome to CareSync! Your account is ready."
+          ? "Account created! Visit Profile or Dashboard to submit your doctor credentials."
+          : "Welcome to CareSync! Account created successfully."
       );
-      router.push(
-        values.role === "operator" ? "/profile?onboarding=doctor" : "/"
-      );
-      router.refresh();
+      // Full navigation ensures fresh Better Auth session cookies appear immediately on homepage
+      window.location.assign("/");
     } catch (err) {
       toast.error(err?.message || "Unable to create account right now.");
     }
   };
+
+  const currentAvatar = previewUrl || getValues("image");
 
   return (
     <div className="min-h-screen cs-hero-wave flex items-center justify-center px-4 py-12">
@@ -129,7 +180,9 @@ export default function RegisterPage() {
               <input
                 type="radio"
                 value="user"
-                {...register("role")}
+                {...register("role", {
+                  onChange: (e) => setSelectedRole(e.target.value),
+                })}
                 className="sr-only"
               />
               <User className="w-4 h-4 shrink-0" />
@@ -149,7 +202,9 @@ export default function RegisterPage() {
               <input
                 type="radio"
                 value="operator"
-                {...register("role")}
+                {...register("role", {
+                  onChange: (e) => setSelectedRole(e.target.value),
+                })}
                 className="sr-only"
               />
               <Stethoscope className="w-4 h-4 shrink-0" />
@@ -166,6 +221,67 @@ export default function RegisterPage() {
               medical credentials.
             </p>
           )}
+
+          {/* Profile Photo Upload via ImgBB */}
+          <div className="rounded-2xl border border-dashed border-cs-border bg-cs-bg p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div className="relative shrink-0">
+              {currentAvatar ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={currentAvatar}
+                    alt="Profile preview"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-cs-primary/40"
+                  />
+                  <button
+                    type="button"
+                    onClick={clearAvatar}
+                    aria-label="Remove photo"
+                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-cs-danger text-white flex items-center justify-center shadow"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </>
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-cs-mint-tint text-cs-primary font-bold text-lg flex items-center justify-center">
+                  {getInitials(getValues("name") || "CS")}
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 w-full space-y-2 text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <label className="cs-btn-outline px-3.5 py-1.5 text-xs cursor-pointer">
+                  {uploading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  {uploading ? "Uploading..." : "Upload Photo (ImgBB)"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImgBbUpload}
+                    disabled={uploading}
+                    className="sr-only"
+                  />
+                </label>
+                <span className="text-[11px] text-cs-muted">PNG, JPG, WebP (max 5MB)</span>
+              </div>
+              <div className="relative">
+                <ImageIcon className="w-3.5 h-3.5 text-cs-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="url"
+                  placeholder="Or paste image URL (https://...)"
+                  {...register("image", {
+                    onChange: (e) => setPreviewUrl(e.target.value),
+                  })}
+                  className="w-full rounded-xl border border-cs-border bg-cs-surface pl-8 pr-3 py-1.5 text-xs text-cs-heading placeholder:text-cs-muted focus:outline-none focus:ring-2 focus:ring-cs-accent/40"
+                />
+              </div>
+              {errors.image && <p className="text-xs text-cs-danger">{errors.image.message}</p>}
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
@@ -237,22 +353,6 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-cs-heading">
-              Profile Image URL <span className="text-cs-muted font-normal">(optional)</span>
-            </label>
-            <div className="relative">
-              <ImageIcon className="w-4 h-4 text-cs-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="url"
-                placeholder="https://..."
-                {...register("image")}
-                className="w-full rounded-xl border border-cs-border bg-cs-surface pl-10 pr-3 py-2.5 text-sm text-cs-heading placeholder:text-cs-muted focus:outline-none focus:ring-2 focus:ring-cs-accent/40 focus:border-cs-primary"
-              />
-            </div>
-            {errors.image && <p className="text-xs text-cs-danger">{errors.image.message}</p>}
-          </div>
-
           <label className="flex items-start gap-2.5 text-xs text-cs-body cursor-pointer">
             <input
               type="checkbox"
@@ -265,7 +365,7 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || uploading}
             className="cs-btn-primary w-full py-3 text-sm"
           >
             {isSubmitting ? (

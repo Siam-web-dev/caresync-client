@@ -3,11 +3,19 @@
 import { createAuthClient } from "better-auth/react";
 import { jwtClient } from "better-auth/client/plugins";
 
+function pickSingleUrl(raw, fallback = "http://localhost:3000") {
+  const first = String(raw || "")
+    .split(",")
+    .map((u) => u.trim().replace(/\/+$/, ""))
+    .find(Boolean);
+  return first || fallback;
+}
+
 export const authClient = createAuthClient({
   baseURL:
     typeof window !== "undefined"
       ? window.location.origin
-      : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+      : pickSingleUrl(process.env.NEXT_PUBLIC_APP_URL),
   plugins: [jwtClient()],
 });
 

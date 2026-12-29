@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -39,11 +39,13 @@ export function DashboardShell({
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const user = session?.user;
-
-  useEffect(() => setMounted(true), []);
 
   const handleLogout = async () => {
     clearAuthTokenCache();

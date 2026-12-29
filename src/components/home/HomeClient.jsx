@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
   ArrowRight,
@@ -72,6 +72,44 @@ export function HomeClient() {
   const [stats, setStats] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [slide, setSlide] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  const heroSlides = doctors.length > 0
+    ? doctors
+        .filter((d) => Boolean(d.avatar))
+        .map((d) => ({
+          id: d._id,
+          image: d.avatar,
+          name: d.fullName,
+          specialization: d.specialization || d.departmentName,
+          rating: Number(d.rating || 0).toFixed(1),
+          href: `/doctors/${d._id}`,
+        }))
+    : [];
+
+  const activeHeroSlides = heroSlides.length > 0
+    ? heroSlides
+    : [
+        {
+          id: "default-hero",
+          image: "/images/hero-doctor.jpg",
+          name: "Verified CareSync Specialists",
+          specialization: "24/7 Telehealth & Clinic Care",
+          rating: null,
+          href: "/doctors",
+        },
+      ];
+
+  const currentHero = activeHeroSlides[heroIndex % activeHeroSlides.length];
+
+  useEffect(() => {
+    if (activeHeroSlides.length <= 1 || heroPaused) return;
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % activeHeroSlides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [activeHeroSlides.length, heroPaused]);
 
   useEffect(() => {
     let active = true;
@@ -172,31 +210,102 @@ export function HomeClient() {
               </form>
             </motion.div>
 
-            {/* Right Visual */}
+            {/* Right Dynamic Doctor Carousel */}
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="lg:col-span-6 relative flex justify-center"
+              className="lg:col-span-6 relative flex flex-col items-center gap-3"
+              onMouseEnter={() => setHeroPaused(true)}
+              onMouseLeave={() => setHeroPaused(false)}
             >
-              <div className="relative w-full max-w-lg rounded-[2rem] overflow-hidden border border-cs-border shadow-lg bg-cs-surface-muted">
-                <img
-                  src="/images/hero-doctor.jpg"
-                  alt="Smiling CareSync medical specialist"
-                  className="w-full h-[360px] sm:h-[420px] object-cover object-top"
-                />
-                <div className="absolute bottom-5 right-5 cs-card-elevated px-4 py-2.5 flex items-center gap-2.5 rounded-2xl">
-                  <span className="w-9 h-9 rounded-full bg-cs-amber-soft text-cs-amber flex items-center justify-center">
+              <div className="relative w-full max-w-lg rounded-[2rem] overflow-hidden border border-cs-border shadow-lg bg-cs-surface-muted h-[360px] sm:h-[430px]">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={currentHero.id}
+                    src={currentHero.image}
+                    alt={currentHero.name}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </AnimatePresence>
+
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#073834]/85 via-[#073834]/35 to-transparent pointer-events-none" />
+
+                {/* Active Doctor Info Pill */}
+                <Link
+                  href={currentHero.href}
+                  className="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-[70%] bg-cs-surface/95 backdrop-blur-md border border-cs-border rounded-2xl px-4 py-2.5 shadow-md hover:shadow-lg transition flex items-center gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-extrabold text-cs-heading truncate flex items-center gap-1">
+                      {currentHero.name}
+                      <BadgeCheck className="w-3.5 h-3.5 text-cs-info shrink-0" />
+                    </p>
+                    <p className="text-[11px] text-cs-primary font-semibold truncate">
+                      {currentHero.specialization}
+                      {currentHero.rating ? ` • ★ ${currentHero.rating}` : ""}
+                    </p>
+                  </div>
+                </Link>
+
+                {/* 24/7 Support Floating Badge */}
+                <div className="hidden sm:flex absolute top-4 right-4 bg-cs-surface/95 backdrop-blur-md border border-cs-border px-3.5 py-2 items-center gap-2 rounded-2xl shadow-md">
+                  <span className="w-8 h-8 rounded-full bg-cs-amber-soft text-cs-amber flex items-center justify-center">
                     <Headphones className="w-4 h-4" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-cs-heading leading-tight">
-                      24/7 Support
-                    </p>
-                    <p className="text-[11px] text-cs-muted">AI & Care Team</p>
+                    <p className="text-[11px] font-bold text-cs-heading leading-tight">24/7 Support</p>
+                    <p className="text-[10px] text-cs-muted">AI & Care Team</p>
                   </div>
                 </div>
               </div>
+
+              {/* Carousel Controls */}
+              {activeHeroSlides.length > 1 && (
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIndex((prev) =>
+                        prev === 0 ? activeHeroSlides.length - 1 : prev - 1
+                      )
+                    }
+                    aria-label="Previous doctor"
+                    className="w-7 h-7 rounded-full border border-cs-border bg-cs-surface hover:bg-cs-mint-tint flex items-center justify-center text-cs-heading transition"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {activeHeroSlides.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setHeroIndex(idx)}
+                        aria-label={`Show ${s.name}`}
+                        className={`h-2 rounded-full transition-all ${
+                          idx === heroIndex % activeHeroSlides.length
+                            ? "w-6 bg-[#0b4f4a]"
+                            : "w-2 bg-cs-border hover:bg-cs-primary/40"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIndex((prev) => (prev + 1) % activeHeroSlides.length)
+                    }
+                    aria-label="Next doctor"
+                    className="w-7 h-7 rounded-full border border-cs-border bg-cs-surface hover:bg-cs-mint-tint flex items-center justify-center text-cs-heading transition"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </motion.div>
           </div>
 

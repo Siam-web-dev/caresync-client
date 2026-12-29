@@ -29,10 +29,6 @@ function DoctorsContent() {
   const [searchInput, setSearchInput] = useState(search);
 
   useEffect(() => {
-    setSearchInput(search);
-  }, [search]);
-
-  useEffect(() => {
     apiClient
       .get("/departments")
       .then((res) => setDepartments(res?.data?.departments || []))

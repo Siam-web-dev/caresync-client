@@ -4,21 +4,33 @@ import { jwt } from "better-auth/plugins/jwt";
 import { nextCookies } from "better-auth/next-js";
 import { getAuthDb } from "./mongodb";
 
-const appUrl = (
-  process.env.BETTER_AUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "http://localhost:3000"
-).replace(/\/$/, "");
+function parseUrls(raw) {
+  return String(raw || "")
+    .split(",")
+    .map((u) => u.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
+
+const authUrls = parseUrls(process.env.BETTER_AUTH_URL);
+const appUrls = parseUrls(process.env.NEXT_PUBLIC_APP_URL);
+const isProd = process.env.NODE_ENV === "production";
+// In production prefer the https/non-localhost URL when comma-separated
+const pickPrimary = (list) =>
+  (isProd ? list.find((u) => !u.includes("localhost")) : list[0]) ||
+  list[0] ||
+  "http://localhost:3000";
+
+const appUrl = pickPrimary(authUrls.length ? authUrls : appUrls);
 
 const apiUrl = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1"
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
 ).replace(/\/$/, "");
 
-let apiOrigin = "http://localhost:5000";
+let apiOrigin = "http://localhost:8000";
 try {
   apiOrigin = new URL(apiUrl).origin;
 } catch {
-  apiOrigin = "http://localhost:5000";
+  apiOrigin = "http://localhost:8000";
 }
 
 let authInstancePromise = null;
@@ -37,11 +49,7 @@ export async function getAuth() {
         secret: process.env.BETTER_AUTH_SECRET,
         baseURL: appUrl,
         trustedOrigins: [
-          appUrl,
-          apiOrigin,
-          ...(process.env.NEXT_PUBLIC_APP_URL
-            ? [process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")]
-            : []),
+          ...new Set([appUrl, apiOrigin, ...authUrls, ...appUrls]),
         ],
         emailAndPassword: {
           enabled: true,
