@@ -1,37 +1,163 @@
-# CareSync Client — Next-Gen Telehealth & Specialist Care Platform
 
-Modern healthcare appointment booking frontend built with **Next.js App Router (JavaScript)**, **React**, **Tailwind CSS v4**, **HeroUI**, **Better Auth (MongoDB + JWT/JWKS)**, **Recharts**, **Motion**, and **React Hook Form + Zod**.
+# CareSync — Next-Gen Telehealth & Specialist Care Platform
 
-## Features
-- Responsive Home Page, Find Specialists (server-side filtering & pagination), Doctor Details, Departments, Partner Clinics, About, Contact (support tickets), How It Works.
-- Better Auth (Email/Password + Google OAuth) with role-aware route protection (`user`, `operator`, `admin`).
-- Atomic slot booking flow & SSLCommerz Sandbox checkout result pages (server-verified).
-- Patient Dashboard (appointments, invoices/PDF print, prescriptions, saved specialists).
-- Doctor/Operator Dashboard (MongoDB aggregation analytics, schedule slot CRUD, patient queue, digital prescriptions).
-- Admin Dashboard (platform analytics, doctor verification, user management, department CRUD, transactions, support tickets).
-- Gemini AI Health Assistant chat with department & specialist recommendations.
-- Dark / Light mode toggle (`next-themes`) & ImgBB avatar uploads.
+CareSync is a modern, responsive healthcare platform designed to simplify the way patients discover specialists, book appointments, and access digital healthcare services.
 
-## Environment Variables (`.env` — names only)
+Built with Next.js, CareSync connects patients, doctors, and administrators through a unified platform featuring intelligent appointment management, secure authentication, online payments, digital prescriptions, and AI-powered healthcare assistance.
+
+---
+
+## Key Features
+
+### Patient Experience
+- Discover doctors and healthcare specialists.
+- Advanced search, filtering, sorting, and pagination.
+- View detailed doctor profiles.
+- Book and manage appointments.
+- Secure online payment through SSLCommerz.
+- Download and print invoices.
+- Access digital prescriptions.
+- Save favorite specialists.
+
+### Doctor & Operator Dashboard
+- Manage appointment schedules.
+- Create, update, and delete available slots.
+- Monitor the patient queue.
+- Manage appointments.
+- Create digital prescriptions.
+- View healthcare analytics.
+
+### Admin Dashboard
+- Monitor platform-wide statistics.
+- Verify and manage doctors.
+- Manage users and their roles.
+- Create and manage medical departments.
+- Monitor transactions.
+- Manage support tickets.
+
+### AI Health Assistant
+- AI-powered conversational assistance.
+- Medical department recommendations.
+- Specialist recommendations.
+- Intelligent healthcare navigation.
+
+### Authentication & Security
+- Email and password authentication.
+- Google OAuth login.
+- Role-based access control.
+- Protected routes.
+- JWT and JWKS integration.
+
+### Additional Features
+- Fully responsive design.
+- Dark and light mode.
+- Server-side filtering and pagination.
+- Interactive charts and analytics.
+- Avatar uploads.
+- Smooth animations.
+- Contact and support system.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js App Router | Full-stack React framework |
+| React | User interface |
+| JavaScript | Application development |
+| Tailwind CSS v4 | Styling |
+| HeroUI | UI components |
+| Better Auth | Authentication |
+| MongoDB | Database |
+| JWT / JWKS | Token verification |
+| React Hook Form | Form management |
+| Recharts | Data visualization |
+| Motion | Animations |
+| Gemini AI | AI assistant |
+| Stripe | Payment gateway |
+| ImgBB | Image uploads |
+| next-themes | Theme management |
+
+---
+
+## User Roles
+
+CareSync provides role-based experiences for three types of users:
+
+- **Patient:** Discover specialists, book appointments, manage payments, and access prescriptions.
+- **Doctor / Operator:** Manage schedules, appointments, patient queues, and prescriptions.
+- **Admin:** Manage the entire platform, including users, doctors, departments, transactions, and support requests.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
 ```
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-NEXT_PUBLIC_APP_URL=
-NEXT_PUBLIC_API_URL=
-MONGODB_URI=
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=
-NEXT_PUBLIC_IMGBB_API_KEY=
+
+Navigate to the project directory:
+
+```bash
+cd caresync-client
 ```
 
-## Local Development
+Install dependencies:
+
 ```bash
 npm install
-npm run dev
-npm run build
 ```
 
-## Demo Accounts (created via server seed script)
-- **Admin:** `admin@caresync.com` / `Admin@1234`
-- **Doctor:** `dr.sarah@caresync.com` / `Doctor@1234`
-- **Patient:** `patient@caresync.com` / `Patient@1234`
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open your browser and visit:
+
+```text
+http://localhost:3000
+```
+
+### Production Build
+
+```bash
+npm run build
+npm start
+```
+
+---
+
+## Future Improvements
+
+- Real-time video consultations.
+- Live appointment notifications.
+- Automated appointment reminders.
+- Advanced healthcare analytics.
+- Multilingual support.
+
+---
+
+## Disclaimer
+
+CareSync is a healthcare technology platform. AI-generated information is intended for general assistance and should not replace professional medical advice.
+
+---
+
+## Developer
+
+Designed and developed as a modern healthcare solution focused on accessibility, usability, security, and seamless digital patient experiences.
